@@ -1,0 +1,6 @@
+# 锁定到验证过的版本（供应链安全），升级前请先跑三条 _selftest
+playwright==1.65.2
+httpx==0.28.1
+PyYAML==6.0.4
+Pillow>=10.0
+winotify==1.1.0

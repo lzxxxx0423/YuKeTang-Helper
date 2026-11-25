@@ -1,0 +1,100 @@
+# 复制本文件为 config.yaml 后填写。config.yaml 已在 .gitignore 里，不会被提交。
+# 大部分项也可以在面板的「模型设置」卡片里直接改。
+
+# ============ 浏览器 ============
+browser:
+  user_data_dir: "./.browser-profile"   # 登录态存在这里；删掉就要重新扫码
+  headless: false
+  channel: ""                           # 留空=自动选：优先本机 Edge → Chrome → 自带 chromium；也可显式填 "msedge"/"chrome"
+  locale: "zh-CN"
+  timezone: "Asia/Shanghai"
+  viewport: { width: 1600, height: 1000 }
+  slow_mo: 0
+  start_url: "https://changjiang.yuketang.cn/"   # 其他分校改成你的域名
+  login_grace_seconds: 90
+  resume_last_page: true
+  alive_selectors: [".user-avatar", ".avatar"]
+  alive_fail_threshold: 2
+
+# ============ 监听 ============
+watch:
+  # 题目图片容器选择器。降级链：从上到下，第一条有命中的就用
+  image_container_selectors:
+    - ".exercise img, .question img, .problem img"
+    - "[class*='question'] img, [class*='exercise'] img"
+  poll_interval_ms: 1000          # 轮询兜底间隔
+  observer_debounce_ms: 400
+  dedupe_ttl_seconds: 30
+  cooldown_after_submit_seconds: 5
+  scan_existing_on_start: false   # true=启动时把页面上已有的题也处理一遍
+  min_options: 2                  # 页面上选项数不足这个数就不当题（防 PPT 误触发）
+  allowed_domains: ["yuketang.cn"]  # 只处理这些域名下的页面（防恶意页面伪造题目）
+
+# ============ 调试（一般用不到）============
+dev:
+  enable_remote_eval: false       # true 才开放 /api/eval 调试接口（dev/ 脚本需要）
+
+# ============ 作答 ============
+options:
+  selectors:
+    - ".option-item, .choice-item, .answer-item"
+  submit_selectors:
+    - ".submit-btn, .confirm-btn"
+  order_matches_dom: true
+  option_order_map: {}
+  click_settle_ms: 350
+
+# ============ 大模型 ============
+# 支持任何 OpenAI 兼容端点（国内：DeepSeek/通义千问/智谱/Kimi/豆包；
+# 国外：OpenAI/Gemini/OpenRouter…），但必须是多模态（能读图）模型。
+# python main.py --check-model 可以验证模型是否真的支持图片输入。
+llm:
+  provider: "deepseek"            # 只是预设标识，方便面板联动
+  base_url: "https://api.deepseek.com/v1"
+  api_key: "sk-REPLACE_ME"
+  model: "deepseek-flash"         # ⚠ 必须多模态；纯文本模型会在启动时被拦下
+  temperature: 0.0
+  max_tokens: 0                   # 0 = 不下发该参数；别给推理模型传小预算，会截断输出
+  timeout_seconds: 60
+  retries: 1
+  extra_headers: {}
+  include_page_context: false
+  mock: false                     # true = 本地假模型，演示用，不花钱
+
+# ============ 决策 ============
+decision:
+  confidence_threshold: 0.85
+  # 模型答不出来 / 低置信度时怎么办：
+  #   auto   = 自动处理（原有模式）：按下面两项随机选 / 照交
+  #   manual = 交回用户判断：一律不提交，推送 manual_review 提醒等你手动作答
+  fallback_mode: "auto"
+  random_on_failure: true         # auto 模式：模型答不出来时随机选一个提交
+  submit_low_confidence: false    # auto 模式：低置信度也照交（默认跳过）
+  retry_on_option_mismatch: true
+  abort_on_mismatch: true
+  multi_choice_min_selected: 2
+
+# ============ 通知 ============
+notify:
+  enabled: true
+  desktop: true
+  desktop_mode: "popup"           # popup=右下角大弹窗；toast=系统通知（需 pip install winotify）
+  popup_width: 340
+  popup_height: 112
+  popup_seconds: 6
+  kind: "wecom"                   # wecom=企业微信群机器人 / dingtalk=钉钉 / generic=任意 JSON webhook
+  webhook_url: ""                 # 手机推送填这里
+  events:
+    submitted: true               # 正常自动提交
+    random_submitted: true        # 随机兜底提交
+    low_confidence: true
+    manual_review: true           # manual 模式下等你人工判断
+    session_dead: true
+    error: true
+  timeout_seconds: 10
+
+# ============ 存储 ============
+storage:
+  runs_dir: "./runs"              # 每题一个目录：原图 + 整页截图 + meta.json
+  db_path: "./data/answers.db"
+  keep_days: 30
