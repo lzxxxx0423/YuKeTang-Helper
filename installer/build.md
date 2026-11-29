@@ -49,6 +49,6 @@
 ## 五、替代方案（不想用 Inno Setup 时）
 
 - 只做绿色版：把项目文件夹压成 zip 传到 Release，用户在 Release 正文里按"下载 ZIP → 解压 → 双击 启动.bat"操作；
-- 或提供 `install.ps1` 一行安装：`irm https://github.com/Liang-zuoxian/YuKeTang-Helper/releases/latest/download/install.ps1 | iex`。
+- 或提供 `install.ps1` 一行安装：`irm https://github.com/lzxxxx0423/YuKeTang-Helper/releases/latest/download/install.ps1 | iex`。
 
 两种都不需要 Inno Setup，但用户要多点几下，体验不如 Setup.exe。

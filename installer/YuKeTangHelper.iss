@@ -16,8 +16,8 @@
 
 #define MyAppName "YuKeTang-Helper"
 #define MyAppVersion "0.2.0"
-#define MyAppPublisher "Liang-zuoxian"
-#define MyAppURL "https://github.com/Liang-zuoxian/YuKeTang-Helper"
+#define MyAppPublisher "lzxxxx0423"
+#define MyAppURL "https://github.com/lzxxxx0423/YuKeTang-Helper"
 #define MyAppLauncher "启动.bat"
 
 [Setup]

@@ -2,7 +2,7 @@
 
 监听雨课堂网页，老师发出随堂题后自动识别、自动提交，桌面弹窗 + 手机推送实时提醒。
 
-[下载安装包](https://github.com/Liang-zuoxian/YuKeTang-Helper/releases/latest) · [演示模式](#演示模式无需-api-key) · [常见问题](#常见问题)
+[下载安装包](https://github.com/lzxxxx0423/YuKeTang-Helper/releases/latest) · [演示模式](#演示模式无需-api-key) · [常见问题](#常见问题)
 
 > **免责声明**：本项目仅供学习浏览器自动化与大模型调用技术使用。用它代替本人作答可能违反你所在学校的纪律和雨课堂用户协议，**后果由使用者自负**。仓库不包含任何真实题目、课程数据或平台内部信息；请勿把你的 `config.yaml`（含 API key）和 `.browser-profile/`（含登录态）提交到任何公开仓库。
 
@@ -12,7 +12,7 @@
 
 ### 方式一：下载安装包（推荐，不用自己配环境）
 
-1. 打开 [Releases](https://github.com/Liang-zuoxian/YuKeTang-Helper/releases/latest)，下载最新的 `YuKeTangHelper-Setup-x.y.z.exe`
+1. 打开 [Releases](https://github.com/lzxxxx0423/YuKeTang-Helper/releases/latest)，下载最新的 `YuKeTangHelper-Setup-x.y.z.exe`
 2. **双击运行** → 中文向导一路「下一步」→ 完成（用户级安装，不需要管理员权限）
 3. 首次启动会**自动创建运行环境并安装依赖**（1–3 分钟，黑窗口里有进度，别关）
 4. 面板自动弹出，即可开始配置（见 [首次使用](#首次使用)）
@@ -34,7 +34,7 @@
 **B. 用 git**
 
 ```bash
-git clone https://github.com/Liang-zuoxian/YuKeTang-Helper.git
+git clone https://github.com/lzxxxx0423/YuKeTang-Helper.git
 cd YuKeTang-Helper
 ```
 
