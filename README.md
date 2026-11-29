@@ -2,23 +2,101 @@
 
 监听雨课堂网页，老师发出随堂题后自动识别、自动提交，桌面弹窗 + 手机推送实时提醒。
 
+[下载安装包](https://github.com/Liang-zuoxian/YuKeTang-Helper/releases/latest) · [演示模式](#演示模式无需-api-key) · [常见问题](#常见问题)
+
 > **免责声明**：本项目仅供学习浏览器自动化与大模型调用技术使用。用它代替本人作答可能违反你所在学校的纪律和雨课堂用户协议，**后果由使用者自负**。仓库不包含任何真实题目、课程数据或平台内部信息；请勿把你的 `config.yaml`（含 API key）和 `.browser-profile/`（含登录态）提交到任何公开仓库。
 
-**运行环境：Windows**（弹窗、通知、启动脚本都依赖 Windows；Mac/Linux 请自行改造）。
+**运行环境：Windows 10/11**（弹窗、通知、启动脚本都依赖 Windows；Mac/Linux 请自行改造）。
 
-## 快速开始
+## 安装教程
 
-**前提：Windows + Python 3.10+。浏览器用你本机已装的就行**——程序自动探测，优先用 Edge、其次 Chrome，都没有才用 Playwright 自带内核（首次会提示 `python -m playwright install chromium`）。
+### 方式一：下载安装包（推荐，不用自己配环境）
+
+1. 打开 [Releases](https://github.com/Liang-zuoxian/YuKeTang-Helper/releases/latest)，下载最新的 `YuKeTangHelper-Setup-x.y.z.exe`
+2. **双击运行** → 中文向导一路「下一步」→ 完成（用户级安装，不需要管理员权限）
+3. 首次启动会**自动创建运行环境并安装依赖**（1–3 分钟，黑窗口里有进度，别关）
+4. 面板自动弹出，即可开始配置（见 [首次使用](#首次使用)）
+
+> 未签名的 exe 首次运行可能弹 SmartScreen「Windows 已保护你的电脑」→ 点 **更多信息 → 仍要运行** 即可。
+> 卸载：开始菜单「卸载 YuKeTang-Helper」，或 设置 → 应用 → 已安装的应用。
+
+安装包默认装到 `%LOCALAPPDATA%\YuKeTangHelper`，也可以在向导里改成别的目录（如 `D:\YuKeTangHelper`）。
+
+### 方式二：源码运行（适合想改代码的人）
+
+需要 **Python 3.10+**（安装时务必勾选 **Add Python to PATH**）。然后任选一种：
+
+**A. 下载 ZIP**
+
+1. 仓库页 → 绿色 **Code** → **Download ZIP** → 解压到任意目录
+2. 双击目录里的 **`启动.bat`**：首次会自动建 `.venv` 并装依赖，之后直接启动
+
+**B. 用 git**
 
 ```bash
-pip install -r requirements.txt
-cp config.example.yaml config.yaml   # 然后填 llm.api_key（也可以在面板里填）
+git clone https://github.com/Liang-zuoxian/YuKeTang-Helper.git
+cd YuKeTang-Helper
 ```
 
-双击「启动.bat」（等价于 `python main.py --panel`，首次运行自动建 venv 装依赖）→ 弹出应用面板 →
-在「模型设置」卡片选厂商填 key 保存 → 点「开始监听」→ 浏览器窗口扫码登录 → 之后全自动。
+然后双击 `启动.bat`，或手动执行：
 
-不想马上用真账号？双击「演示模式.bat」：本地起一个假模型服务，不开真页面也能看到完整流程。
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+python main.py --panel
+```
+
+**浏览器**：程序会自动探测本机 Edge / Chrome，无需额外安装；两者都没有时才执行 `python -m playwright install chromium`。
+
+### 前置要求
+
+| 项目 | 要求 |
+|---|---|
+| 系统 | Windows 10 / 11 |
+| Python | 3.10 及以上（安装包方式首次启动也会用到） |
+| 浏览器 | 本机 Edge 或 Chrome（一般系统自带 Edge） |
+| 大模型 | 任选一个 **多模态（能读图）** 的 OpenAI 兼容端点 + API Key |
+
+支持的厂商见下方 [模型设置](#模型设置)。
+
+### 首次使用
+
+1. **启动面板**：安装版点桌面图标；源码版双击 `启动.bat`
+2. **填 API Key**：面板右侧「模型设置」→ 选厂商 → 填 Key → 保存
+3. **开始监听**：点「开始监听」→ 弹出的浏览器窗口里**扫码登录雨课堂**
+4. **保持运行**：之后全自动；浏览器窗口可以最小化（面板上「隐身运行」），关掉黑窗口等于退出
+
+想先看流程、不花 API 费用：[演示模式](#演示模式无需-api-key)。
+
+### 演示模式（无需 API Key）
+
+双击 `演示模式.bat`：本地起一个假模型服务，不连真实页面也能看到「检测 → 识别 → 决策 → 通知」的完整流程。
+
+> 假模型的答案不可信，只用于验证环境是否装好；演示模式下**绝不会真的点击提交**。
+
+### 常见问题
+
+**Q：双击 `启动.bat` 一闪而过 / 提示 `failed to create venv`？**
+A：没装 Python，或装时没勾 "Add to PATH"。装好 Python 3.10+ 后重开窗口再试。
+
+**Q：`pip install` 很慢或超时？**
+A：换国内镜像，在 `启动.bat` 的 pip 命令后加 `-i https://pypi.tuna.tsinghua.edu.cn/simple`，或手动执行
+`.venv\Scripts\pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple`。
+
+**Q：提示缺少 Playwright 浏览器内核？**
+A：执行 `python -m playwright install chromium`；或者装个 Edge/Chrome，程序会直接用它们。
+
+**Q：面板窗口没弹出来？**
+A：手动打开浏览器访问 `http://127.0.0.1:47821/`（端口被占用时会自动顺延到 47822–47824，看黑窗口里打印的地址）。
+
+**Q：登录态失效 / 提示重新扫码？**
+A：在浏览器窗口重新扫码登录后重启程序。登录态存在 `.browser-profile/`，删掉就要重新扫码。
+
+**Q：SmartScreen 提示"未知发布者"？**
+A：点「更多信息 → 仍要运行」。个人项目未购买代码签名证书，属正常现象。
+
+**Q：能在 Mac / Linux 上用吗？**
+A：不能。弹窗、通知和启动脚本都是 Windows 专用的。
 
 ## 功能
 
@@ -30,7 +108,7 @@ cp config.example.yaml config.yaml   # 然后填 llm.api_key（也可以在面�
 - **留痕**：每题一个 `runs/` 目录（原图 + 整页截图 + meta.json）+ SQLite 历史
 - **面板**：本地网页控制台（应用窗口形态），实时状态 / 日志 / 历史 / 模型设置 / 离线试识别
 
-### 模型设置（v2 新增）
+## 模型设置
 
 面板右侧「模型设置」卡片里直接选厂商、填 API Key：
 
@@ -47,11 +125,11 @@ cp config.example.yaml config.yaml   # 然后填 llm.api_key（也可以在面�
 
 **必须是多模态（能读图）模型。** 已知的纯文本模型（如 deepseek-chat、glm-4-air）会在保存和启动时直接被拦下；不在名单里的模型请点「测试多模态」——程序会发一张小测试图验证端点确实接受图片输入。命令行也可以：`python main.py --check-model`。
 
-### 失败处理模式（v2 新增）
+## 失败处理模式
 
 模型答不出来或置信度不足时，两种模式任选（面板单选 / `decision.fallback_mode`）：
 
-- `auto`（原有模式）：按 `random_on_failure` / `submit_low_confidence` 自动处理——随机选一个提交，或低置信也照交
+- `auto`：按 `random_on_failure` / `submit_low_confidence` 自动处理——随机选一个提交，或低置信也照交
 - `manual`：一律**不提交**，推送 `manual_review` 提醒（桌面 + 手机），等你手动作答
 
 ## 命令行
@@ -84,10 +162,26 @@ ykt/
   settings.py      配置加载/合并/保存
   config_template.py  首次运行自动生成的缺省配置
   mockllm.py       本地假模型（演示模式）
+installer/
+  YuKeTangHelper.iss          安装包构建脚本（Inno Setup）
+  Languages/ChineseSimplified.isl  安装向导简体中文语言包
+  build.md                    构建与发布说明
 config.example.yaml  配置模板（复制为 config.yaml 使用）
 dev/               开发期调试脚本（用 YKT_PORT 环境变量或默认 47821 连面板）
 fixtures/          演示用题图
 ```
+
+## 给维护者：打包与发版
+
+1. 改 `installer/YuKeTangHelper.iss` 里的 `MyAppVersion`
+2. 用 Inno Setup 编译（命令行）：
+   ```powershell
+   & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer\YuKeTangHelper.iss"
+   ```
+3. 产物在 `installer\Output\`（已被 `.gitignore` 排除，不随仓库提交）
+4. GitHub → Releases → 新建 tag（如 `v0.2.1`）→ 上传 exe → 发布
+
+详细步骤见 [`installer/build.md`](installer/build.md)。
 
 ## 安全说明（给贡献者/审查者）
 
@@ -98,13 +192,14 @@ fixtures/          演示用题图
 - LLM 端点强制 https（本机调试地址例外）；`/api/try` 上传限 16MB
 - webhook 发送在后台线程，超时不会冻结监听循环。**注意：题干文本会随 webhook 发给第三方（企业微信/钉钉），介意就不要配 `webhook_url`**
 - 配置面板回写只接受显式传入的字段，不回读旧文件
-- `.gitignore` 已排除：登录态 profile、`config.yaml`、`.panel-token`、`runs/`（题目截图）、`data/`（答题历史）、`debug/`
+- `.gitignore` 已排除：登录态 profile、`config.yaml`、`.panel-token`、`runs/`（题目截图）、`data/`（答题历史）、`debug/`、`installer/Output/`
 
 ## 已知边界
 
 - 只做过雨课堂（长江雨课堂域名）实测；其他学校分站若 DOM 结构不同，需调整 `watch.image_container_selectors` / `options.selectors`
 - 面板回写 `config.yaml` 会丢失手写注释（完整注释看 `config.example.yaml`）
 - `test_*.py` 是开发期手动脚本，不是 pytest 测试
+- 安装包不含 Python 与浏览器，依赖本机环境；如需"零依赖"，需要把 Python 嵌入包一起打进安装包
 
 ## 许可证
 

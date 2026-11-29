@@ -31,3 +31,6 @@ Thumbs.db
 # 审查报告等本地产物（不要随仓库发布）
 yuketang-helper代码安全审查报告.docx
 *.docx
+
+# 安装包构建产物
+installer/Output/
