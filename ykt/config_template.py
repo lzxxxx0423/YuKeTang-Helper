@@ -22,6 +22,8 @@ browser:
 # ============ 监听 ============
 watch:
   image_container_selectors:
+    - ".page-exercise img.cover"
+    - ".page-exercise img"
     - ".exercise img, .question img, .problem img"
     - "[class*='question'] img, [class*='exercise'] img"
   poll_interval_ms: 1000
@@ -39,9 +41,14 @@ dev:
 # ============ 作答 ============
 options:
   selectors:
+    - ".page-exercise .options-label"
+    - ".slide__wrap .options-label"
+    - ".options-label"
     - ".option-item, .choice-item, .answer-item"
   submit_selectors:
-    - ".submit-btn, .confirm-btn"
+    - ".page-exercise .submit-btn"
+    - ".slide__wrap .submit-btn"
+    - ".submit-btn, .confirm-btn, .answer-submit"
   order_matches_dom: true
   option_order_map: {}
   click_settle_ms: 350

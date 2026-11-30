@@ -50,6 +50,7 @@ class Watcher:
         # 每个标签各自的基线。key 用 page 对象本身而不是 id(page)：
         # CPython 会复用已释放对象的 id，新标签可能继承旧标签的基线而漏题。
         self._last_srcs_by_page: dict = {}
+        self._last_skip_log: dict = {}  # 同一张图的跳过日志只打一次，防 1 秒轮询刷屏
         self._cooldown_until = 0.0
         self._injected = False
         self._tasks: set = set()  # 保持 create_task 强引用，防止运行中被 GC
@@ -177,26 +178,34 @@ class Watcher:
         new_srcs = [s for s, ns in zip(srcs, norm) if ns not in last]
         if self.scan_existing and not last:
             new_srcs = srcs
-        self._last_srcs_by_page[page] = norm
         if not new_srcs:
             return 0
 
         src = new_srcs[-1]
         key = self._norm_src(src)
         key = key if len(key) < 500 else key[:200] + ":" + str(len(key))
+
+        # 冷却期内：这张图直接作废并推进基线，避免冷却结束后补答上一题
         if time.time() < self._cooldown_until:
+            self._last_srcs_by_page[page] = norm
             self.stats["skipped"] += 1
             self.stats["skip_cooldown"] += 1
-            self.log.info("跳过：刚提交完 %d 秒冷却期内", self.cooldown)
+            if self._last_skip_log.get(page) != key:
+                self._last_skip_log[page] = key
+                self.log.info("跳过：刚提交完 %d 秒冷却期内", self.cooldown)
             return 0
 
         # 硬校验：页面上必须有 >= min_options 个选项才算题。
-        # 老师翻 PPT 时 img.src 也会变，但那种页面上一个选项都没有。
+        # 雨课堂是先换幻灯片图、后渲染选项按钮：若此刻就把图登记进基线，
+        # 等选项渲染出来时"图没变"就再也不会判这道题（漏题的根因）。
+        # 所以选项不足时**不推进基线**，下一轮扫描同一张图仍会重新数选项。
         opt_n = await self._count_options(page)
         if opt_n < self.min_options:
             self.stats["skipped"] += 1
             self.stats["skip_no_options"] += 1
-            self.log.info("跳过：图变了但页面只有 %d 个选项，不是题（多半是 PPT 翻页）", opt_n)
+            if self._last_skip_log.get(page) != key:
+                self._last_skip_log[page] = key
+                self.log.info("跳过：页面只有 %d 个选项，等选项渲染后再判", opt_n)
             if self.state is not None:
                 try:
                     self.state.set(stats=dict(self.stats))
@@ -204,8 +213,8 @@ class Watcher:
                     pass
             return 0
 
-        # 去重登记放在选项校验之后：非题图（PPT 翻页）不登记，
-        # 否则同一张图 30 秒内变成真题目（选项渲染稍慢）会被误去重漏题。
+        # 通过选项校验才算真正"见过"这张图
+        self._last_srcs_by_page[page] = norm
         if self._is_duplicate(key):
             self.stats["skipped"] += 1
             self.stats["skip_dedupe"] += 1
