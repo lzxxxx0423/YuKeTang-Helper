@@ -105,7 +105,7 @@ A：不能。弹窗、通知和启动脚本都是 Windows 专用的。
 - **决策**：置信度阈值、页面选项数与模型判定数交叉校验、答不出来时的兜底策略
 - **提交**：字母转 DOM 下标点选 + 点提交按钮；雨课堂"答完按钮隐藏"的特殊判定
 - **通知**：桌面大弹窗 + 企业微信/钉钉/任意 webhook
-- **留痕**：每题一个 `runs/` 目录（原图 + 整页截图 + meta.json）+ SQLite 历史
+- **留痕**：每题一个 `runs/` 目录（原图 + 整页截图 + meta.json 诊断信息）+ SQLite 历史 + 持久化失败日志 `data/failures.log`
 - **面板**：本地网页控制台（应用窗口形态），实时状态 / 日志 / 历史 / 模型设置 / 离线试识别
 
 ## 模型设置
@@ -152,12 +152,12 @@ ykt/
   browser.py       Playwright 持久化浏览器 + 登录探活
   watcher.py       MutationObserver + 轮询双通道监听、去重/冷却
   grabber.py       题图抓取（原图下载 / 元素截图降级）
-  solver.py        OpenAI 兼容视觉调用 + JSON 强约束解析 + 截断自愈
+  solver.py        OpenAI 兼容视觉调用 + 容错 JSON/判断题解析 + 截断自愈 + 失败分类
   pipeline.py      决策与编排（置信度/选项数校验、fallback 模式）
   submitter.py     页面点击与提交判定
   models.py        厂商预设 + 多模态静态分类 + 在线校验
   notify.py        桌面弹窗 + webhook（后台线程不阻塞监听）
-  store.py         runs 留痕 + SQLite
+  store.py         runs 留痕 + SQLite + 持久化失败日志（failures.log）
   state.py         面板状态（线程安全）
   settings.py      配置加载/合并/保存
   config_template.py  首次运行自动生成的缺省配置
