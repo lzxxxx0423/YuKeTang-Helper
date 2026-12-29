@@ -51,8 +51,11 @@ def setup_logging(verbose: bool, state=None) -> logging.Logger:
 
 
 def build(cfg, log):
-    store = Store(cfg.path_of("storage.db_path", "./data/answers.db"),
-                  cfg.path_of("storage.runs_dir", "./runs"))
+    store = Store(
+        cfg.path_of("storage.db_path", "./data/answers.db"),
+        cfg.path_of("storage.runs_dir", "./runs"),
+        cfg.path_of("storage.error_log_path", "./data/failures.log"),
+    )
     notifier = Notifier(cfg, log)
     pipeline = Pipeline(cfg, log, store, notifier)
     return store, notifier, pipeline
@@ -116,7 +119,8 @@ async def run_dry(cfg, log, files: list[Path]) -> int:
             bad += 1
             continue
         if not sol.parsed_ok:
-            log.error("❌ 解析失败: %s", sol.error)
+            log.error("❌ 解析失败 [%s]: %s", sol.failure_category or "unknown",
+                      sol.failure_detail or sol.error)
             bad += 1
             continue
         conf_ok = sol.confidence >= float(cfg.get("decision.confidence_threshold", 0.85))
@@ -138,15 +142,21 @@ async def run_dry(cfg, log, files: list[Path]) -> int:
 
 # ---------------- 统计 ----------------
 def run_stats(cfg, log) -> int:
-    store = Store(cfg.path_of("storage.db_path", "./data/answers.db"),
-                  cfg.path_of("storage.runs_dir", "./runs"))
-    rows = store.recent(30)
+    store = Store(
+        cfg.path_of("storage.db_path", "./data/answers.db"),
+        cfg.path_of("storage.runs_dir", "./runs"),
+        cfg.path_of("storage.error_log_path", "./data/failures.log"),
+    )
+    rows = store.recent_details(30)
     if not rows:
         print("还没有记录。")
         return 0
-    print(f"{'时间':19s} {'置信':>5s}  {'状态':22s} {'答案':8s} 题干")
-    for ts, conf, status, ans, q, picked in rows:
-        print(f"{ts:19s} {conf:5.2f}  {status:22s} {ans or '-':8s} {(q or '')[:40]}")
+    print(f"{'时间':19s} {'置信':>5s}  {'状态':22s} {'答案':8s} 题干 / 失败原因")
+    for ts, conf, status, ans, q, picked, err in rows:
+        summary = (q or "")[:36]
+        if err:
+            summary = f"{summary} | 原因: {err[:60]}" if summary else f"原因: {err[:80]}"
+        print(f"{ts:19s} {conf:5.2f}  {status:22s} {ans or '-':8s} {summary}")
     store.close()
     return 0
 

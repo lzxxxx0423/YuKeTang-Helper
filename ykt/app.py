@@ -65,6 +65,7 @@ class App:
         return Store(
             self.cfg.path_of("storage.db_path", "./data/answers.db"),
             self.cfg.path_of("storage.runs_dir", "./runs"),
+            self.cfg.path_of("storage.error_log_path", "./data/failures.log"),
         )
 
     @property
@@ -666,6 +667,9 @@ class App:
             "picked": sol.picked_indexes,
             "confidence": sol.confidence,
             "reason": sol.reason,
+            "failure_reason": sol.failure_reason,
+            "failure_category": sol.failure_category,
+            "failure_detail": sol.failure_detail,
             "type": sol.type,
             "error": sol.error,
         }

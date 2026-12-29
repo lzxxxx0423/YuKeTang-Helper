@@ -102,5 +102,6 @@ notify:
 storage:
   runs_dir: "./runs"
   db_path: "./data/answers.db"
+  error_log_path: "./data/failures.log"
   keep_days: 30
 """

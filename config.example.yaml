@@ -106,4 +106,5 @@ notify:
 storage:
   runs_dir: "./runs"              # 每题一个目录：原图 + 整页截图 + meta.json
   db_path: "./data/answers.db"
+  error_log_path: "./data/failures.log"  # 每次失败/跳过的详细报错日志（持久化）
   keep_days: 30

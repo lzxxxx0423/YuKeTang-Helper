@@ -102,7 +102,12 @@ DEFAULTS: dict[str, Any] = {
         },
         "timeout_seconds": 10,
     },
-    "storage": {"runs_dir": "./runs", "db_path": "./data/answers.db", "keep_days": 30},
+    "storage": {
+        "runs_dir": "./runs",
+        "db_path": "./data/answers.db",
+        "error_log_path": "./data/failures.log",
+        "keep_days": 30,
+    },
 }
 
 
