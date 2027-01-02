@@ -1,14 +1,14 @@
 # 雨课堂 · 随堂题自动作答助手
 
-监听雨课堂网页，老师发出随堂题后自动识别、自动提交，桌面弹窗 + 手机推送实时提醒。
+监听雨课堂网页，老师发出随堂题后自动识别、自动提交，桌面弹窗 + 手机推送实时提醒。**现已提供 Windows 桌面版与 Android 独立手机版（无需电脑）。**
 
-[下载安装包](https://github.com/lzxxxx0423/YuKeTang-Helper/releases/latest) · [演示模式](#演示模式无需-api-key) · [常见问题](#常见问题)
+[下载 Windows 版](https://github.com/lzxxxx0423/YuKeTang-Helper/releases/latest) · [下载 Android 版](https://github.com/lzxxxx0423/YuKeTang-Helper/releases/tag/android-v0.2.0) · [Android 介绍](#android-手机版apk无需电脑) · [演示模式](#演示模式无需-api-key) · [常见问题](#常见问题)
 
 > **免责声明**：本项目仅供学习浏览器自动化与大模型调用技术使用。用它代替本人作答可能违反你所在学校的纪律和雨课堂用户协议，**后果由使用者自负**。仓库不包含任何真实题目、课程数据或平台内部信息；请勿把你的 `config.yaml`（含 API key）和 `.browser-profile/`（含登录态）提交到任何公开仓库。
 
-**运行环境：Windows 10/11**（弹窗、通知、启动脚本都依赖 Windows；Mac/Linux 请自行改造）。
+**运行环境：Windows 10/11（桌面版） · Android 8.0+（手机独立版）**（Mac/Linux 请自行改造）。
 
-## 安装教程
+## 安装教程（Windows 桌面版）
 
 ### 方式一：下载安装包（推荐，不用自己配环境）
 
@@ -96,7 +96,30 @@ A：在浏览器窗口重新扫码登录后重启程序。登录态存在 `.brow
 A：点「更多信息 → 仍要运行」。个人项目未购买代码签名证书，属正常现象。
 
 **Q：能在 Mac / Linux 上用吗？**
-A：不能。弹窗、通知和启动脚本都是 Windows 专用的。
+A：桌面版不能（弹窗、通知和启动脚本都是 Windows 专用的）；Android 手机请直接看下方 [Android 手机版](#android-手机版apk无需电脑)。
+
+## Android 手机版（APK，无需电脑）
+
+独立原生 Android 客户端（Kotlin + Jetpack Compose），支持在 **Android 8.0+** 手机上脱离电脑直接监听随堂题、识题提交与接收推送。
+
+- **下载地址**：前往 [android-v0.2.0 Release](https://github.com/lzxxxx0423/YuKeTang-Helper/releases/tag/android-v0.2.0) 下载 `YuKeTangHelper-Android-0.2.0.apk`（约 11 MB）。
+- **版本独立**：Android 版使用 `android-vX.Y.Z` 标签发布，与 Windows 版 `Latest` Release 互不覆盖。
+
+### Android 版核心特性
+- **手机原生简洁视图 + 底层桌面引擎**：「课堂」页默认展示原生卡片（「正在上课」高亮一键进入、登录态、标签切换、快捷干跑、最近一题原图与作答预览）；底层持续保留 1280px 桌面 WebView 稳定收题与点击提交，顶部可随时一键切回「完整网页」。
+- **原生后台微信扫码 + `sessionid` 免重扫**：点击「微信扫码登录」后，App 在后台通过原生 `OkHttp` WebSocket（`wss://<host>/wsapp/`）等待微信确认并自动 `POST /pc/web_login` 换取 `sessionid` 落盘备份（约 14 天内免重扫）；也支持在「课堂 / 设置」页直接**粘贴浏览器 `sessionid` 或整段 Cookie** 登录。
+- **后台保活与双通道监听**：前台服务 + `WakeLock` / `WifiLock` + `1×1px` 透明悬浮窗宿主；WebSocket 唤醒 + `MutationObserver` + 轮询兜底 + 幂等去重 + 提交冷却防重复点击。
+- **多通道推送**：手机本地高优先级通知 + **PushPlus（个人微信）** / 企业微信 / 钉钉 / 通用 JSON Webhook；设置页测试按钮直接返回 HTTP 状态与 `errcode` / `code` 明细。
+- **内置 GitHub 自动检测更新**：已默认绑定本仓库，启动时每 6 小时静默检测最新包含 `.apk` 的正式 Release，支持应用内进度条下载安装与可选下载加速镜像前缀。
+- **全功能齐备**：同样支持 OpenAI 兼容多模态模型、`max_tokens=0` 防推理截断、演示模式（绝不点击真实页面）、Room 历史留痕、离线选图试跑与 `failures.log`。
+
+### Android 版首次配置
+1. 安装 APK 后进入 **设置 → 1. 手机后台保活**：依次开启通知、悬浮窗、电池优化白名单，并在系统设置里开启自启动 / 允许后台高耗电 / 多任务加锁。
+2. 在 **设置 → 2. 视觉大模型** 填入多模态 API Key（或先开启「演示模式」跑通流程）。
+3. 进入 **课堂** 页，选择 **粘贴 sessionid** 或 **微信扫码登录**（弹出「雨课堂登录成功」通知后切回助手即可）。
+4. （可选）在 **设置 → 5. 通知推送** 选择 **PushPlus(微信)** 或 **企业微信**，点击「保存并发送一条测试通知」确认。
+
+> **升级提示**：当前公开包为 **Debug 调试签名**。后续更新请直接**覆盖安装**，不要先卸载旧版，以免清空已保存的 API Key、推送与登录态。若未来切换为正式 Release 签名，系统会要求卸载重装一次。
 
 ## 功能
 
@@ -104,7 +127,7 @@ A：不能。弹窗、通知和启动脚本都是 Windows 专用的。
 - **识别**：抓题图原图（带浏览器 cookie 下载，失败退回元素截图），调视觉大模型，强约束 JSON 输出
 - **决策**：置信度阈值、页面选项数与模型判定数交叉校验、答不出来时的兜底策略
 - **提交**：字母转 DOM 下标点选 + 点提交按钮；雨课堂"答完按钮隐藏"的特殊判定
-- **通知**：桌面大弹窗 + 企业微信/钉钉/任意 webhook
+- **通知**：桌面大弹窗 + 企业微信/钉钉/任意 webhook（Android 版另支持 PushPlus 个人微信推送）
 - **留痕**：每题一个 `runs/` 目录（原图 + 整页截图 + meta.json 诊断信息）+ SQLite 历史 + 持久化失败日志 `data/failures.log`
 - **面板**：本地网页控制台（应用窗口形态），实时状态 / 日志 / 历史 / 模型设置 / 离线试识别
 
@@ -173,15 +196,21 @@ fixtures/          演示用题图
 
 ## 给维护者：打包与发版
 
+### Windows 桌面版
 1. 改 `installer/YuKeTangHelper.iss` 里的 `MyAppVersion`
 2. 用 Inno Setup 编译（命令行）：
    ```powershell
    & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer\YuKeTangHelper.iss"
    ```
 3. 产物在 `installer\Output\`（已被 `.gitignore` 排除，不随仓库提交）
-4. GitHub → Releases → 新建 tag（如 `v0.2.1`）→ 上传 exe → 发布
+4. GitHub → Releases → 新建 tag（如 `v0.2.3`）→ 上传 exe → 发布
 
 详细步骤见 [`installer/build.md`](installer/build.md)。
+
+### Android 手机版
+1. 递增 `app/build.gradle.kts` 里的 `versionCode` 与 `versionName`
+2. 构建 APK（重命名为 `YuKeTangHelper-Android-x.y.z.apk`）
+3. GitHub → Releases → 新建 tag **`android-vx.y.z`** → 上传 `.apk` → **取消勾选 "Set as the latest release"**（避免覆盖 Windows 版 `Latest`）→ 发布；Android 客户端会自动扫描最新包含 `.apk` 的正式 Release。
 
 ## 安全说明（给贡献者/审查者）
 
@@ -199,7 +228,8 @@ fixtures/          演示用题图
 - 只做过雨课堂（长江雨课堂域名）实测；其他学校分站若 DOM 结构不同，需调整 `watch.image_container_selectors` / `options.selectors`
 - 面板回写 `config.yaml` 会丢失手写注释（完整注释看 `config.example.yaml`）
 - `test_*.py` 是开发期手动脚本，不是 pytest 测试
-- 安装包不含 Python 与浏览器，依赖本机环境；如需"零依赖"，需要把 Python 嵌入包一起打进安装包
+- Windows 安装包不含 Python 与浏览器，依赖本机环境；如需"零依赖"，需要把 Python 嵌入包一起打进安装包
+- Android 版当前为调试签名包且仅做单账号支持，后续视需要补齐正式签名与配置导入/导出
 
 ## 许可证
 
